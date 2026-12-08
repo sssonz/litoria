@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
+  draw :vk_catalog
+  resource :invitation, only: [:show, :create]
+  get "members/login", to: "member_sessions#new", as: :member_login
+  post "members/login", to: "member_sessions#create"
   namespace :admin do
     root "dashboard#index"
+    resources :invitations, only: [:index, :create]
 
     resources :works, only: [ :index ]
 
@@ -30,6 +35,11 @@ Rails.application.routes.draw do
     resources :chapters, only: [
       :show, :new, :create, :edit, :update, :destroy
     ] do
+      resource :poll, controller: "chapter_polls", only: [:new, :create] do
+        patch :close
+        post :vote
+      end
+
       # Комментарии к главе
       resources :comments, only: [ :create ]
     end

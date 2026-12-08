@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_25_135309) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_135309) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "chapter_poll_options", force: :cascade do |t|
+    t.integer "chapter_poll_id", null: false
+    t.string "label", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chapter_poll_id", "id"], name: "index_chapter_poll_options_on_chapter_poll_id_and_id", unique: true
+    t.index ["chapter_poll_id", "position"], name: "index_chapter_poll_options_on_chapter_poll_id_and_position", unique: true
+    t.check_constraint "position BETWEEN 1 AND 4", name: "chapter_poll_option_position_range"
+  end
+
+  create_table "chapter_poll_votes", force: :cascade do |t|
+    t.integer "chapter_poll_id", null: false
+    t.integer "chapter_poll_option_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chapter_poll_id", "user_id"], name: "one_vote_per_chapter_poll_and_reader", unique: true
+    t.index ["chapter_poll_option_id"], name: "index_chapter_poll_votes_on_chapter_poll_option_id"
+    t.index ["user_id"], name: "index_chapter_poll_votes_on_user_id"
+  end
+
+  create_table "chapter_polls", force: :cascade do |t|
+    t.integer "chapter_id", null: false
+    t.string "question", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "ends_at"
+    t.text "author_comment"
+    t.index ["chapter_id"], name: "index_chapter_polls_on_chapter_id", unique: true
+  end
+
   create_table "chapters", force: :cascade do |t|
     t.string "title"
     t.text "body"
@@ -65,6 +98,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_135309) do
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.integer "issued_by_id", null: false
+    t.integer "recipient_id"
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issued_by_id"], name: "index_invitations_on_issued_by_id"
+    t.index ["recipient_id"], name: "index_invitations_on_recipient_id"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
   end
 
   create_table "rubric_works", force: :cascade do |t|
@@ -134,8 +181,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_135309) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "chapter_poll_options", "chapter_polls", on_delete: :cascade
+  add_foreign_key "chapter_poll_votes", "chapter_poll_options", column: ["chapter_poll_id", "chapter_poll_option_id"], primary_key: ["chapter_poll_id", "id"], on_delete: :cascade
+  add_foreign_key "chapter_poll_votes", "chapter_polls", on_delete: :cascade
+  add_foreign_key "chapter_poll_votes", "users", on_delete: :cascade
+  add_foreign_key "chapter_polls", "chapters", on_delete: :cascade
   add_foreign_key "chapters", "works"
   add_foreign_key "comments", "users"
+  add_foreign_key "invitations", "users", column: "issued_by_id"
+  add_foreign_key "invitations", "users", column: "recipient_id"
   add_foreign_key "rubric_works", "rubrics"
   add_foreign_key "rubric_works", "works"
   add_foreign_key "work_tags", "tags"

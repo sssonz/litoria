@@ -1,8 +1,8 @@
 class ChaptersController < ApplicationController
-  before_action :show_coming_soon_unless_admin
+  before_action :require_member_access
 
   def show
-    @work = Work.find(params[:work_id])
+    @work = visible_work_scope.find(params[:work_id])
     @chapter = @work.chapters.find(params[:id])
   end
 

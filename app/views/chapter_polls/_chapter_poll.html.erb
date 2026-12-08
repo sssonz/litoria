@@ -1,0 +1,68 @@
+<% manager = chapter.poll_manageable_by?(current_user) %>
+
+<% if poll || manager %>
+  <section class="chapter-poll" id="chapter-poll" aria-labelledby="chapter-poll-title">
+    <header class="chapter-poll__header">
+      <p class="chapter-poll__label">Живой сюжет</p>
+      <% if poll %>
+        <span class="chapter-poll__status"><%= poll.closed? ? "Завершено" : "Открыто" %></span>
+      <% end %>
+    </header>
+
+    <% if flash[:poll_notice].present? %>
+      <p class="chapter-poll__notice" role="status"><%= flash[:poll_notice] %></p>
+    <% end %>
+    <% if flash[:poll_alert].present? %>
+      <p class="chapter-poll__notice chapter-poll__notice--error" role="alert"><%= flash[:poll_alert] %></p>
+    <% end %>
+
+    <% if poll %>
+      <h2 id="chapter-poll-title"><%= poll.question %></h2>
+
+      <% if poll.ends_at && !poll.closed? %><p>Голосование до <%= poll.ends_at.in_time_zone("Europe/Moscow").strftime("%d.%m.%Y") %></p><% end %>
+      <% if poll.closed? && poll.author_comment.present? %><p><strong>От автора</strong> <%= poll.author_comment %></p><% end %>
+      <% vote = poll.votes.find_by(user: current_user) if current_user %>
+      <% if poll.closed? || vote %>
+        <%= render "chapter_polls/results", poll: poll, vote: vote %>
+      <% elsif current_user %>
+        <p class="chapter-poll__intro">Выбери один вариант. Результаты откроются после голосования.</p>
+
+        <%= form_with url: vote_work_chapter_poll_path(work, chapter), class: "chapter-poll__form" do |form| %>
+          <fieldset class="chapter-poll__choices">
+            <legend class="chapter-poll__sr">Варианты продолжения</legend>
+            <% poll.options.each do |option| %>
+              <label class="chapter-poll__choice">
+                <%= form.radio_button :option_id, option.id, required: true %>
+                <span><%= option.label %></span>
+              </label>
+            <% end %>
+          </fieldset>
+
+          <%= form.submit "Голосовать", class: "chapter-poll__button" %>
+        <% end %>
+      <% else %>
+        <p class="chapter-poll__intro">Войди, чтобы выбрать продолжение истории. Один голос на читателя.</p>
+        <ul class="chapter-poll__choices" aria-label="Варианты продолжения">
+          <% poll.options.each do |option| %>
+            <li class="chapter-poll__choice chapter-poll__choice--static"><%= option.label %></li>
+          <% end %>
+        </ul>
+        <%= link_to "Войти, чтобы голосовать", login_path(chapter_poll_id: poll.id), class: "chapter-poll__button" %>
+      <% end %>
+
+      <% if manager %>
+        <%= form_with url: close_work_chapter_poll_path(work, chapter), method: :patch, class: "chapter-poll__form" do |form| %>
+          <div class="chapter-poll__field">
+            <%= form.label :author_comment, "Комментарий по итогам (необязательно)" %>
+            <%= form.text_area :author_comment, value: poll.author_comment, rows: 2 %>
+          </div>
+          <%= form.submit(poll.closed? ? "Сохранить комментарий" : "Завершить голосование", class: "chapter-poll__button") %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <h2 id="chapter-poll-title">Дай читателям выбрать продолжение</h2>
+      <p class="chapter-poll__intro">Добавь вопрос и от двух до четырёх вариантов для следующей главы.</p>
+      <%= link_to "Создать голосование", new_work_chapter_poll_path(work, chapter), class: "chapter-poll__button" %>
+    <% end %>
+  </section>
+<% end %>

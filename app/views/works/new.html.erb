@@ -4,9 +4,11 @@
   <nav class="breadcrumbs" aria-label="Хлебные крошки">
     <%= link_to "Литория", root_path %>
     <span>/</span>
-    <%= link_to "Администрирование", admin_root_path %>
-    <span>/</span>
-    <%= link_to "Произведения", admin_works_path %>
+    <% if admin_signed_in? %>
+      <%= link_to "Администрирование", admin_root_path %>
+      <span>/</span>
+    <% end %>
+    <%= link_to "Произведения", (admin_signed_in? ? admin_works_path : works_path) %>
     <span>/</span>
     <span>Новое произведение</span>
   </nav>

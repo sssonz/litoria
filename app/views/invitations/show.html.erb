@@ -1,0 +1,12 @@
+<main class="login-page"><section class="login-container">
+  <h1>Приглашение в Литорию</h1>
+  <p>Для <strong><%= @invitation.email %></strong>. Если у вас уже есть аккаунт с этой почтой, введите его пароль. Для нового аккаунта придумайте имя и пароль.</p>
+  <% Array(@errors).each do |message| %><p class="login-error" role="alert"><%= message %></p><% end %>
+  <%= form_with url: invitation_path, class: "login-form" do |form| %>
+    <%= hidden_field_tag :invitation_token, @token %>
+    <div class="form-field"><%= form.label :username, "Имя для нового аккаунта" %><%= form.text_field :username, autocomplete: "username" %></div>
+    <div class="form-field"><%= form.label :password, "Пароль" %><%= form.password_field :password, required: true %></div>
+    <div class="form-actions"><%= form.submit "Принять приглашение" %></div>
+  <% end %>
+  <%= link_to "Уже принимали приглашение? Войти", member_login_path %>
+</section></main>

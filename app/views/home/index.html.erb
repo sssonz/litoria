@@ -1,4 +1,4 @@
-<% if admin_signed_in? %>
+<% if member_access? %>
   <%= render "admin_preview" %>
 <% else %>
   <%= render "shared/launch" %>

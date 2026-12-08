@@ -2,7 +2,7 @@ class CommentsController < ApplicationController
   before_action :require_login
 
   def create
-    work = Work.find(params[:work_id])
+    work = visible_work_scope.find(params[:work_id])
 
     commentable = if params[:chapter_id].present?
       work.chapters.find(params[:chapter_id])
@@ -68,7 +68,7 @@ class CommentsController < ApplicationController
   private
 
   def require_login
-    return if current_user
+    return if member_access?
 
     redirect_to login_path,
                 alert: "Для работы с комментариями необходимо войти."

@@ -160,7 +160,7 @@
           @work.persisted? ? "Сохранить изменения" : "Создать произведение"
         ) %>
 
-    <%= link_to "Отмена", admin_root_path %>
+    <%= link_to "Отмена", (admin_signed_in? ? admin_root_path : works_path) %>
 
   </div>
 

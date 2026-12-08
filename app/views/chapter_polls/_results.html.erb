@@ -1,0 +1,28 @@
+<% votes_by_option = poll.votes.group(:chapter_poll_option_id).count %>
+<% total = votes_by_option.values.sum %>
+<p class="chapter-poll__intro">
+  <% if vote %>
+    <strong>Твой голос учтён.</strong>
+  <% elsif total.zero? %>
+    Никто не проголосовал.
+  <% end %>
+  Всего голосов: <%= total %>.
+</p>
+
+<ul class="chapter-poll__results" aria-label="Результаты голосования">
+  <% poll.options.each_with_index do |option, index| %>
+    <% count = votes_by_option.fetch(option.id, 0) %>
+    <% percent = total.zero? ? 0 : (100.0 * count / total).round %>
+    <% chosen = vote&.chapter_poll_option_id == option.id %>
+    <li class="chapter-poll__result<%= " chapter-poll__result--chosen" if chosen %>">
+      <div class="chapter-poll__result-label">
+        <span>
+          <strong id="chapter-poll-option-<%= index %>"><%= option.label %></strong>
+          <% if chosen %><small>Твой выбор</small><% end %>
+        </span>
+        <span class="chapter-poll__score"><%= percent %>% <small>(<%= count %>)</small></span>
+      </div>
+      <progress max="100" value="<%= percent %>" aria-labelledby="chapter-poll-option-<%= index %>"></progress>
+    </li>
+  <% end %>
+</ul>

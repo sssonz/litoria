@@ -1,0 +1,70 @@
+<main class="admin-rubrics-page admin-invitations-page">
+
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <%= link_to "Литория", root_path %>
+    <span>/</span>
+    <%= link_to "Администрирование", admin_root_path %>
+    <span>/</span>
+    <span>Приглашения</span>
+  </nav>
+
+  <header class="admin-rubrics-header">
+
+    <div>
+
+      <h1>Управление приглашениями</h1>
+
+      <p>
+        Укажите почту читателя или автора.
+        Ссылка действует семь дней и принимается один раз.
+      </p>
+
+    </div>
+
+  </header>
+
+  <% if flash[:alert] %>
+    <p role="alert"><%= flash[:alert] %></p>
+  <% end %>
+
+  <%= form_with url: admin_invitations_path do |form| %>
+
+    <div class="form-field">
+
+      <%= form.label :email, "Почта получателя" %>
+
+      <%= form.email_field :email,
+                          required: true,
+                          placeholder: "example@mail.ru" %>
+
+    </div>
+
+    <div class="form-actions">
+
+      <%= form.submit "Создать приглашение",
+                      class: "admin-create-button" %>
+
+    </div>
+
+  <% end %>
+
+  <% if @invite_url %>
+
+    <div class="form-field">
+
+      <%= label_tag :invite_url,
+                    "Скопируйте ссылку и передайте получателю" %>
+
+      <%= text_field_tag :invite_url,
+                         @invite_url,
+                         readonly: true %>
+
+    </div>
+
+  <% end %>
+
+  <%= link_to "← Панель управления",
+              admin_root_path,
+              class: "admin-rubrics-back" %>
+
+</main>

@@ -1,12 +1,12 @@
 class WorksController < ApplicationController
-  before_action :show_coming_soon_unless_admin, except: :index
+  before_action :require_member_access, except: :index
 
   def index
-    @works = Work.includes(:user, :fandom, :tags).all
+    @works = visible_work_scope.includes(:user, :fandom, :tags).all
   end
 
   def show
-    @work = Work.includes(:user, :fandom, :tags, :chapters, :comments)
+    @work = visible_work_scope.includes(:user, :fandom, :tags, :chapters, :comments)
                 .find(params[:id])
   end
 
@@ -50,7 +50,7 @@ def destroy
 
   @work.destroy!
 
-  redirect_to admin_works_path,
+  redirect_to (admin_signed_in? ? admin_works_path : works_path),
               notice: "Произведение успешно удалено.",
               status: :see_other
 end

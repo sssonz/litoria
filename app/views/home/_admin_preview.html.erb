@@ -33,11 +33,12 @@
 
         </div>
 
-          <% if rubric.works.any? %>
+          <% rubric_works = rubric.works.select { |work| admin_signed_in? || work.status != "draft" || work.user_id == current_user.id } %>
+          <% if rubric_works.any? %>
 
             <div class="home-rubric-list">
 
-              <% rubric.works.each do |work| %>
+              <% rubric_works.each do |work| %>
 
                 <article class="home-story-card">
 

@@ -18,7 +18,8 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    destination = current_user&.role == "user" ? member_login_path : login_path
     reset_session
-    redirect_to login_path, notice: "Вы вышли из аккаунта."
+    redirect_to destination, notice: "Вы вышли из аккаунта."
   end
 end

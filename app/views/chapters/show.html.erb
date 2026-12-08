@@ -36,6 +36,8 @@
   <% previous_chapter = chapter_index && chapter_index > 0 ? chapters[chapter_index - 1] : nil %>
   <% next_chapter = chapter_index ? chapters[chapter_index + 1] : nil %>
 
+  <%= render "chapter_polls/chapter_poll", chapter: @chapter, work: @work, poll: @chapter.chapter_poll %>
+
   <nav class="chapter-navigation" aria-label="Навигация по главам">
 
     <% if previous_chapter %>

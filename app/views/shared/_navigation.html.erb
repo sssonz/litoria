@@ -16,6 +16,9 @@
       <% if admin_signed_in? %>
         <%= link_to "Панель управления", admin_root_path, class: "nav-button" %>
         <%= button_to "Выйти", logout_path, method: :delete, class: "nav-logout" %>
+      <% elsif member_access? %>
+        <%= link_to "Добавить произведение", new_work_path, class: "nav-button" %>
+        <%= button_to "Выйти", logout_path, method: :delete, class: "nav-logout" %>
       <% else %>
         <%= link_to "Получить ранний доступ", about_path(anchor: "early-access"), class: "nav-button" %>
       <% end %>
@@ -35,6 +38,9 @@
 
         <% if admin_signed_in? %>
           <%= link_to "Панель управления", admin_root_path, class: "nav-button" %>
+          <%= button_to "Выйти", logout_path, method: :delete, class: "nav-logout" %>
+        <% elsif member_access? %>
+          <%= link_to "Добавить произведение", new_work_path, class: "nav-button" %>
           <%= button_to "Выйти", logout_path, method: :delete, class: "nav-logout" %>
         <% else %>
           <%= link_to "Получить ранний доступ", about_path(anchor: "early-access"), class: "nav-button" %>
