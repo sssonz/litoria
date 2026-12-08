@@ -6,10 +6,10 @@ module Api
       def index
         scope = catalog.includes(:user, :fandom, :tags, cover_attachment: :blob).order(id: :desc)
         terms = params[:q].to_s.first(80).unicode_normalize.downcase.split
-        page = [params[:page].to_i, 1].max.clamp(1, 1_000_000)
+        page = [ params[:page].to_i, 1 ].max.clamp(1, 1_000_000)
         if terms.any?
           scope = scope.select do |work|
-            text = [work.title, work.user.username, work.fandom.name].join(" ").unicode_normalize.downcase
+            text = [ work.title, work.user.username, work.fandom.name ].join(" ").unicode_normalize.downcase
             terms.all? { |term| text.include?(term) }
           end
           items = scope.slice((page - 1) * PAGE_SIZE, PAGE_SIZE + 1) || []

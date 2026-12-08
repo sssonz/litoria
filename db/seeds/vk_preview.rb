@@ -4,7 +4,7 @@ require "stringio"
 
 abort "Импорт предназначен для локального проекта" unless Rails.env.development?
 source = JSON.parse(File.read(Rails.root.join("db/seeds/vk_catalog.json"), encoding: "UTF-8"))
-site_editions = ["Между строк", "Пока горят фонари", "Долги ночного города"]
+site_editions = [ "Между строк", "Пока горят фонари", "Долги ночного города" ]
 approved_chapters = JSON.parse(File.read(Rails.root.join("db/seeds/vk_poll_mapping.json"), encoding: "UTF-8"))
 
 def import_poll!(chapter, data)
@@ -64,4 +64,3 @@ ApplicationRecord.transaction do
   end
 end
 puts "Каталог содержит #{Work.count} произведений, #{Chapter.count} глав, #{ChapterPoll.count} голосований."
-

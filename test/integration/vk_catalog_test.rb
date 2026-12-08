@@ -21,7 +21,7 @@ class VkCatalogTest < ActionDispatch::IntegrationTest
     assert_redirected_to work_path(work)
     get "/api/v1/works", params: { q: "тестовый роман" }, headers: @headers
     assert_response :success
-    assert_equal [work.id], response.parsed_body.fetch("works").pluck("id")
+    assert_equal [ work.id ], response.parsed_body.fetch("works").pluck("id")
     chapter = work.chapters.create!(title: "Финал", body: "Текст главы", position: 1)
     path = "/api/v1/works/#{work.id}/chapters/#{chapter.id}"
     get path, headers: @headers
