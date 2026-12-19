@@ -1,209 +1,250 @@
+<% results_mode = params.key?(:q) || @home_filters.present? %>
 
 <main class="home-page">
+  <turbo-frame id="home-discovery" data-turbo-action="replace" style="display: block">
+      <section class="home-search" aria-labelledby="home-search-title">
+      <h1 id="home-search-title">Найди свою историю</h1>
 
-  <section class="home-rubrics">
+      <%= form_with url: root_path, method: :get, class: "home-search__form" do |form| %>
+        <% @home_filters.each do |name, value| %>
+          <%= form.hidden_field name, value: value %>
+        <% end %>
+        <%= form.search_field :q, value: @home_query,
+              placeholder: "Что хочешь сегодня?",
+              aria: { label: "Найти произведение" }, maxlength: 100 %>
+        <%= form.submit "Поиск" %>
+      <% end %>
 
-    <% if @rubrics.any? %>
-
-      <% @rubrics.each do |rubric| %>
-
-        <div class="home-rubric">
-
-        <div class="home-rubric-header">
-        
-          <h2><%= rubric.name %></h2>
-
-          <div class="home-rubric-controls">
-          
-            <button type="button"
-                    class="home-rubric-arrow"
-                    aria-label="Предыдущие произведения"
-                    onclick="this.closest('.home-rubric').querySelector('.home-rubric-list').scrollBy({left: -320, behavior: 'smooth'})">
-              <span aria-hidden="true">‹</span>
-            </button>
-
-            <button type="button"
-                    class="home-rubric-arrow"
-                    aria-label="Следующие произведения"
-                    onclick="this.closest('.home-rubric').querySelector('.home-rubric-list').scrollBy({left: 320, behavior: 'smooth'})">
-              <span aria-hidden="true">›</span>
-            </button>
-
-          </div>
-
+      <details class="home-search__advanced" <%= "open" if @home_filters.any? %>>
+        <summary>Расширенный поиск</summary>
+        <div class="home-search__filters">
+          <% @home_filter_groups.each do |title, name, options| %>
+            <div>
+              <h2><%= title %></h2>
+              <% options.each do |value, label| %>
+                <% active = @home_filters[name] == value %>
+                <% filters = active ? @home_filters.except(name) : @home_filters.merge(name => value) %>
+                <%= link_to label, root_path(filters.merge(q: @home_query.presence)),
+                      class: ["home-search__chip", ("is-active" if active)],
+                      aria: { current: ("true" if active) } %>
+              <% end %>
+            </div>
+          <% end %>
         </div>
+      </details>
+    </section>
+      <% unless results_mode %>
+      <section class="home-rubrics">
 
-          <% rubric_works = rubric.works.select { |work| admin_signed_in? || work.status != "draft" || work.user_id == current_user.id } %>
-          <% if rubric_works.any? %>
+        <% if @rubrics.any? %>
 
-            <div class="home-rubric-list">
+          <% @rubrics.each do |rubric| %>
 
-              <% rubric_works.each do |work| %>
+            <div class="home-rubric">
 
-                <article class="home-story-card">
+            <div class="home-rubric-header">
 
-                  <%= link_to work_path(work),
-                              class: "home-story-link" do %>
+              <h2><%= rubric.name %></h2>
 
-                    <div class="home-story-cover">
+              <div class="home-rubric-controls">
 
-                      <% if work.cover.attached? %>
+                <button type="button"
+                        class="home-rubric-arrow"
+                        aria-label="Предыдущие произведения"
+                        onclick="this.closest('.home-rubric').querySelector('.home-rubric-list').scrollBy({left: -320, behavior: 'smooth'})">
+                  <span aria-hidden="true">‹</span>
+                </button>
 
-                        <%= image_tag work.cover,
-                              alt: "Обложка произведения #{work.title}" %>
+                <button type="button"
+                        class="home-rubric-arrow"
+                        aria-label="Следующие произведения"
+                        onclick="this.closest('.home-rubric').querySelector('.home-rubric-list').scrollBy({left: 320, behavior: 'smooth'})">
+                  <span aria-hidden="true">›</span>
+                </button>
 
-                      <% else %>
+              </div>
 
-                        <div class="home-story-cover-empty">
-                          Нет обложки
+            </div>
+
+              <% rubric_works = rubric.works.select { |work| admin_signed_in? || work.status != "draft" || work.user_id == current_user.id } %>
+              <% if rubric_works.any? %>
+
+                <div class="home-rubric-list">
+
+                  <% rubric_works.each do |work| %>
+
+                    <article class="home-story-card">
+
+                      <%= link_to work_path(work),
+                                  class: "home-story-link", data: { turbo_frame: "_top" } do %>
+
+                        <div class="home-story-cover">
+
+                          <% if work.cover.attached? %>
+
+                            <%= image_tag work.cover,
+                                  alt: "Обложка произведения #{work.title}" %>
+
+                          <% else %>
+
+                            <div class="home-story-cover-empty">
+                              Нет обложки
+                            </div>
+
+                          <% end %>
+
+                        </div>
+
+                        <div class="home-story-info">
+
+                      <div class="home-story-meta">
+
+                        <span><%= work.rating %></span>
+
+                        <span>
+                          <%= {
+                            "draft" => "Черновик",
+                            "ongoing" => "В процессе",
+                            "completed" => "Завершено",
+                            "paused" => "На паузе"
+                          }.fetch(work.status, work.status) %>
+                        </span>
+
+                        <% work.tags.each do |tag| %>
+                          <span><%= tag.name %></span>
+                        <% end %>
+
+                      </div>
+
+                          <h3><%= work.title %></h3>
+
+                          <p>
+                            <%= truncate(work.summary, length: 160) %>
+                          </p>
+
                         </div>
 
                       <% end %>
 
-                    </div>
-
-                    <div class="home-story-info">
-
-                  <div class="home-story-meta">
-                  
-                    <span><%= work.rating %></span>
-
-                    <span>
-                      <%= {
-                        "draft" => "Черновик",
-                        "ongoing" => "В процессе",
-                        "completed" => "Завершено",
-                        "paused" => "На паузе"
-                      }.fetch(work.status, work.status) %>
-                    </span>
-
-                    <% work.tags.each do |tag| %>
-                      <span><%= tag.name %></span>
-                    <% end %>
-
-                  </div>
-
-                      <h3><%= work.title %></h3>
-
-                      <p>
-                        <%= truncate(work.summary, length: 160) %>
-                      </p>
-
-                    </div>
+                    </article>
 
                   <% end %>
 
-                </article>
+                </div>
+
+              <% else %>
+
+                <p class="home-rubric-empty">
+                  В этой рубрике пока нет произведений.
+                </p>
 
               <% end %>
 
             </div>
 
-          <% else %>
+          <% end %>
 
-            <p class="home-rubric-empty">
-              В этой рубрике пока нет произведений.
-            </p>
+        <% else %>
+
+          <div class="home-empty">
+            <h2>Рубрики скоро появятся</h2>
+          </div>
+
+        <% end %>
+
+      </section>
+      <%= render "home/hot_works", works: @works %>
+
+    <% end %>
+
+    <section class="home-works" id="home-results">
+
+      <div class="home-works-header">
+
+        <h2><%= results_mode ? "Найденные произведения" : "Все произведения" %></h2>
+
+        <% if results_mode %>
+          <%= link_to "Сбросить поиск и фильтры", root_path %>
+        <% else %>
+          <%= link_to "Смотреть все →", works_path, data: { turbo_frame: "_top" } %>
+        <% end %>
+
+      </div>
+
+      <% if @works.any? %>
+
+        <div class="home-works-grid">
+
+          <% @works.each do |work| %>
+
+            <article class="home-story-card">
+
+              <%= link_to work_path(work),
+                          class: "home-story-link", data: { turbo_frame: "_top" } do %>
+
+                <div class="home-story-cover">
+
+                  <% if work.cover.attached? %>
+
+                    <%= image_tag work.cover,
+                          alt: "Обложка произведения #{work.title}" %>
+
+                  <% else %>
+
+                    <div class="home-story-cover-empty">
+                      Нет обложки
+                    </div>
+
+                  <% end %>
+
+                </div>
+
+                <div class="home-story-info">
+
+                <div class="home-story-meta">
+
+                  <span><%= work.rating %></span>
+
+                  <span>
+                    <%= {
+                      "draft" => "Черновик",
+                      "ongoing" => "В процессе",
+                      "completed" => "Завершено",
+                      "paused" => "На паузе"
+                    }.fetch(work.status, work.status) %>
+                  </span>
+
+                  <% work.tags.each do |tag| %>
+                    <span><%= tag.name %></span>
+                  <% end %>
+
+                </div>
+
+                  <h3><%= work.title %></h3>
+
+                  <p>
+                    <%= truncate(work.summary, length: 160) %>
+                  </p>
+
+                </div>
+
+              <% end %>
+
+            </article>
 
           <% end %>
 
         </div>
 
+      <% else %>
+
+        <p class="home-works-empty">
+          <%= results_mode ? "По этому запросу ничего не нашли." : "Произведений пока нет." %>
+        </p>
+
       <% end %>
 
-    <% else %>
+    </section>
 
-      <div class="home-empty">
-        <h2>Рубрики скоро появятся</h2>
-      </div>
-
-    <% end %>
-
-  </section>
-
-  <section class="home-works">
-
-    <div class="home-works-header">
-
-      <h2>Все произведения</h2>
-
-      <%= link_to "Смотреть все →", works_path %>
-
-    </div>
-
-    <% if @works.any? %>
-
-      <div class="home-works-grid">
-
-        <% @works.each do |work| %>
-
-          <article class="home-story-card">
-
-            <%= link_to work_path(work),
-                        class: "home-story-link" do %>
-
-              <div class="home-story-cover">
-
-                <% if work.cover.attached? %>
-
-                  <%= image_tag work.cover,
-                        alt: "Обложка произведения #{work.title}" %>
-
-                <% else %>
-
-                  <div class="home-story-cover-empty">
-                    Нет обложки
-                  </div>
-
-                <% end %>
-
-              </div>
-
-              <div class="home-story-info">
-       
-              <div class="home-story-meta">
-              
-                <span><%= work.rating %></span>
-
-                <span>
-                  <%= {
-                    "draft" => "Черновик",
-                    "ongoing" => "В процессе",
-                    "completed" => "Завершено",
-                    "paused" => "На паузе"
-                  }.fetch(work.status, work.status) %>
-                </span>
-
-                <% work.tags.each do |tag| %>
-                  <span><%= tag.name %></span>
-                <% end %>
-
-              </div>
-
-                <h3><%= work.title %></h3>
-
-                <p>
-                  <%= truncate(work.summary, length: 160) %>
-                </p>
-
-              </div>
-
-            <% end %>
-
-          </article>
-
-        <% end %>
-
-      </div>
-
-    <% else %>
-
-      <p class="home-works-empty">
-        Произведений пока нет.
-      </p>
-
-    <% end %>
-
-  </section>
-
+  </turbo-frame>
 </main>

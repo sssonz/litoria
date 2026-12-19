@@ -1,0 +1,73 @@
+<% hot_works = home_hot_works(works) %>
+
+<% if hot_works.any? %>
+  <section class="home-hot" aria-labelledby="home-hot-title">
+    <div class="home-hot__header">
+      <h2 id="home-hot-title">Горячие работы</h2>
+      <%= link_to "Посмотреть все", works_path, class: "home-hot__all", data: { turbo_frame: "_top" } %>
+    </div>
+
+    <div class="home-hot__list">
+      <% hot_works.each do |work, chapter_count, recent_comments| %>
+        <% pairings, tags = work.tags.partition { |tag| tag.name.match?(%r{[^/]+/[^/]+}) } %>
+
+        <article class="home-hot__card">
+          <div class="home-hot__intro">
+            <% if work.cover.attached? %>
+              <%= image_tag work.cover, class: "home-hot__cover", alt: "", loading: "lazy", width: 144, height: 216 %>
+            <% end %>
+
+            <div class="home-hot__intro-text">
+              <h3><%= link_to work.title, work_path(work), data: { turbo_frame: "_top" } %></h3>
+
+              <div class="home-hot__meta">
+                <% if work.rating.present? %>
+                  <span class="home-hot__badge home-hot__badge--rating"><%= work.rating %></span>
+                <% end %>
+                <span class="home-hot__badge home-hot__badge--status"><%= work.status == "completed" ? "Завершено" : "В процессе" %></span>
+                <% if work.user %>
+                  <span class="home-hot__badge"><%= work.user.username %></span>
+                <% end %>
+              </div>
+
+              <dl class="home-hot__stats">
+                <div>
+                  <dt>Главы</dt>
+                  <dd><%= chapter_count %></dd>
+                </div>
+                <div>
+                  <dt>Комментарии за 30 дней</dt>
+                  <dd><%= recent_comments %></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <% if work.summary.present? %>
+            <p class="home-hot__summary"><%= work.summary %></p>
+          <% end %>
+
+          <% if work.fandom %>
+            <div class="home-hot__group">
+              <h4>Фэндом</h4>
+              <span class="home-hot__badge"><%= work.fandom.name %></span>
+            </div>
+          <% end %>
+
+          <% [["Пэйринги", pairings], ["Метки", tags]].each do |label, group| %>
+            <% if group.any? %>
+              <div class="home-hot__group">
+                <h4><%= label %></h4>
+                <div class="home-hot__tags">
+                  <% group.each do |tag| %>
+                    <span class="home-hot__badge"><%= tag.name %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+<% end %>

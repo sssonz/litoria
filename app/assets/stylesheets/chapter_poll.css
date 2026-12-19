@@ -256,3 +256,67 @@
 @media (max-width: 480px) {
   .chapter-poll__button { justify-self: stretch; }
 }
+
+#chapter-poll.chapter-poll {
+  --poll-padding: clamp(16px, 2vw, 24px);
+  background: #FAF5EA;
+  border: 1px solid #E8CBBB;
+  border-radius: 22px;
+  padding: 0 var(--poll-padding) 28px;
+}
+
+#chapter-poll .chapter-poll__header {
+  margin-inline: calc(-1 * var(--poll-padding));
+  padding: 20px var(--poll-padding);
+  border-radius: 21px 21px 0 0;
+  background: #B9573D;
+}
+
+#chapter-poll .chapter-poll__label {
+  color: #FFFFFF;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+#chapter-poll .chapter-poll__choice {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #151515;
+  font-size: clamp(17px, 1.7vw, 24px);
+  font-weight: 600;
+}
+
+#chapter-poll .chapter-poll__choice:has(input):hover,
+#chapter-poll .chapter-poll__choice:has(input:checked) {
+  background: transparent;
+}
+
+#chapter-poll .chapter-poll__choice input {
+  accent-color: #B9573D;
+}
+
+#chapter-poll .chapter-poll__button {
+  background: #212121;
+  color: #FFFFFF;
+}
+
+#chapter-poll .chapter-poll__button:hover {
+  background: #393939;
+}
+
+#chapter-poll .chapter-poll__header {
+  position: relative;
+  padding-bottom: 40px;
+}
+
+#chapter-poll .chapter-poll__header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 20px;
+  border-radius: 20px 20px 0 0;
+  background: #FAF5EA;
+  pointer-events: none;
+}

@@ -50,14 +50,13 @@
         <%= link_to "Войти, чтобы голосовать", login_path(chapter_poll_id: poll.id), class: "chapter-poll__button" %>
       <% end %>
 
-      <% if manager %>
-        <%= form_with url: close_work_chapter_poll_path(work, chapter), method: :patch, class: "chapter-poll__form" do |form| %>
-          <div class="chapter-poll__field">
-            <%= form.label :author_comment, "Комментарий по итогам (необязательно)" %>
-            <%= form.text_area :author_comment, value: poll.author_comment, rows: 2 %>
-          </div>
-          <%= form.submit(poll.closed? ? "Сохранить комментарий" : "Завершить голосование", class: "chapter-poll__button") %>
-        <% end %>
+      <% if manager && !poll.closed? %>
+        <div class="chapter-poll__management">
+          <%= button_to "Завершить голосование",
+            close_work_chapter_poll_path(work, chapter),
+            method: :patch,
+            class: "chapter-poll__button" %>
+        </div>
       <% end %>
     <% else %>
       <h2 id="chapter-poll-title">Дай читателям выбрать продолжение</h2>
